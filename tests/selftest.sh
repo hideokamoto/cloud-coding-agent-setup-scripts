@@ -4,8 +4,14 @@ set -uo pipefail
 SCRIPTS_DIR="$(cd "${1:-$(dirname "$0")/../scripts}" && pwd)"
 AIDLC_TEST_VERSION="${AIDLC_TEST_VERSION:-2.9.0}"
 
-work="$(mktemp -d /var/tmp/selftest.XXXXXX)"
-chmod 0755 "$work"
+make_workdir_reachable_by_delegated_user() {
+  local dir
+  dir="$(mktemp -d /var/tmp/selftest.XXXXXX)"
+  chmod 0755 "$dir"
+  echo "$dir"
+}
+
+work="$(make_workdir_reachable_by_delegated_user)"
 trap 'rm -rf "$work"' EXIT
 
 git -C "$work" init -q
